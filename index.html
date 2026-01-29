@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="网页版贪吃蛇游戏 - 经典贪吃蛇游戏，支持用户登录和分数记录">
+    <title>贪吃蛇 - Snake Game</title>
+
+    <!-- Google Fonts - Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+    <!-- 动态背景球体 -->
+    <div class="bg-orb bg-orb-cyan"></div>
+    <div class="bg-orb bg-orb-fuchsia"></div>
+
+    <!-- 登录界面 -->
+    <div id="auth-container" class="glass-container">
+        <h1 class="gradient-title">贪吃蛇</h1>
+        <p class="subtitle">Snake Game</p>
+
+        <!-- 登录表单 -->
+        <div id="login-form" class="auth-form">
+            <div class="form-group">
+                <input type="text" id="login-username" placeholder="用户名" autocomplete="username">
+            </div>
+            <div class="form-group">
+                <input type="password" id="login-password" placeholder="密码" autocomplete="current-password">
+            </div>
+            <button class="glow-button" id="login-btn">登 录</button>
+            <div class="form-divider">
+                <span>或者</span>
+            </div>
+            <button class="glow-button secondary" id="guest-btn">游客模式</button>
+            <p class="form-switch">
+                还没有账号？<a href="#" id="show-register">立即注册</a>
+            </p>
+        </div>
+
+        <!-- 注册表单 -->
+        <div id="register-form" class="auth-form hidden">
+            <div class="form-group">
+                <input type="text" id="register-username" placeholder="用户名" autocomplete="username">
+            </div>
+            <div class="form-group">
+                <input type="password" id="register-password" placeholder="密码" autocomplete="new-password">
+            </div>
+            <div class="form-group">
+                <input type="password" id="register-confirm" placeholder="确认密码" autocomplete="new-password">
+            </div>
+            <button class="glow-button" id="register-btn">注 册</button>
+            <p class="form-switch">
+                已有账号？<a href="#" id="show-login">返回登录</a>
+            </p>
+        </div>
+
+        <p id="auth-error" class="error-message"></p>
+    </div>
+
+    <!-- 游戏界面 -->
+    <div id="game-container" class="glass-container hidden">
+        <div class="game-header">
+            <h1 class="gradient-title">贪吃蛇</h1>
+            <div class="user-info">
+                <span id="current-user"></span>
+                <button class="icon-button" id="logout-btn" title="退出登录">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- 分数面板 -->
+        <div class="score-panel">
+            <div class="score-item">
+                <span class="score-label">当前分数</span>
+                <span class="score-value" id="current-score">0</span>
+            </div>
+            <div class="score-item">
+                <span class="score-label">最高分</span>
+                <span class="score-value" id="high-score">0</span>
+            </div>
+        </div>
+
+        <!-- 游戏画布 -->
+        <div class="canvas-wrapper">
+            <canvas id="game-canvas" width="400" height="400"></canvas>
+        </div>
+
+        <!-- 游戏控制 -->
+        <div class="game-controls">
+            <button class="glow-button" id="start-btn">开始游戏</button>
+            <button class="glow-button secondary" id="pause-btn" disabled>暂停</button>
+        </div>
+
+        <!-- 移动端控制按钮 -->
+        <div class="mobile-controls">
+            <button class="direction-btn" id="up-btn">▲</button>
+            <div class="horizontal-btns">
+                <button class="direction-btn" id="left-btn">◀</button>
+                <button class="direction-btn" id="right-btn">▶</button>
+            </div>
+            <button class="direction-btn" id="down-btn">▼</button>
+        </div>
+
+        <!-- 用户数据面板 -->
+        <div class="stats-panel">
+            <h3>游戏统计</h3>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span class="stat-label">游戏次数</span>
+                    <span class="stat-value" id="games-played">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">总分数</span>
+                    <span class="stat-value" id="total-score">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">登录时间</span>
+                    <span class="stat-value" id="login-time">--</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 游戏结束弹窗 -->
+    <div id="game-over-modal" class="modal hidden">
+        <div class="modal-content glass-container">
+            <h2 class="gradient-title">游戏结束</h2>
+            <p class="final-score">得分: <span id="final-score">0</span></p>
+            <p class="new-record hidden" id="new-record">🎉 新纪录！</p>
+            <div class="modal-buttons">
+                <button class="glow-button" id="restart-btn">再来一局</button>
+                <button class="glow-button secondary" id="exit-btn">暂时退出</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
